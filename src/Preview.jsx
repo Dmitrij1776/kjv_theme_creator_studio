@@ -1,15 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowLeft, ArrowRight, BookOpen, Bookmark, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Heart, Maximize, Monitor, Search, Settings2, Smartphone, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, BookOpen, CircleCheck, Heart, Maximize, Monitor, Search, Smartphone, TriangleAlert } from 'lucide-react';
 import { clamp } from './model/color.mjs';
 import { colorFields, colorGroups, fontFamilies, readingFields, sceneLabels } from './model/fields.mjs';
-
-const verses = [
-  'В начале Бог сотворил небо и землю.',
-  'И земля была бесформенна, и пуста; и тьма была по лицу глубины. И Дух Божий двигался по лицу вод.',
-  'И сказал Бог, Пусть будет свет: и стал свет.',
-  'И увидел Бог свет, что он хорош: и отделил Бог свет от тьмы.',
-];
+import { ReaderPreview, usesChapter } from './ReaderPreview.jsx';
 
 const historyDescriptions = [
   ['1 век', 'Первые церкви'],
@@ -22,73 +16,6 @@ function layerImage(url, tone, opacity) {
   if (!url) return;
   const overlay = `color-mix(in srgb, var(${tone}) ${opacity}%, transparent)`;
   return `linear-gradient(${overlay}, ${overlay}), url("${url}")`;
-}
-
-function ReaderHeader({ url, scene }) {
-  return (
-    <header className={`reader-header ${scene === 'glass' ? 'reader-glass-header' : ''}`}
-      style={{ backgroundImage: layerImage(url, '--surface', 56) }} data-focus="font-interface image-header aqua-bar">
-      <div className="reader-brand"><BookOpen size={19} /><b>Слово</b></div>
-      <span className="reader-location">{scene === 'words' ? 'Иоанн 14' : 'Генезис 1'} <ChevronDown size={13} /></span>
-      <div className="reader-actions"><Search size={16} /><Settings2 size={16} /></div>
-    </header>
-  );
-}
-
-function ReaderNav({ image }) {
-  return (
-    <nav className="reader-nav" aria-label="Пример меню"
-      style={{ backgroundImage: layerImage(image, '--surface-2', 54) }} data-focus="image-sidebar surface-2 line-strong">
-      <div className="reader-nav-heading">Книги Библии</div>
-      <span className="reader-nav-active" data-focus="accent-soft"><BookOpen size={13} /> Генезис</span>
-      <span>Исход</span><span>Левит</span><span>Числа</span><span>Второзаконие</span>
-    </nav>
-  );
-}
-
-function Reader({ sidebar, scene, focus }) {
-  const words = scene === 'words';
-  const showNav = ['image-sidebar', 'surface-2', 'line-strong', 'accent-soft'].includes(focus);
-  return (
-    <div className={`reader-layout ${showNav ? 'show-nav' : ''}`}>
-      <ReaderNav image={sidebar} />
-      <article className="reader-text" data-focus="reading-width ink">
-        <div className="chapter-label" data-focus="muted">{words ? 'Евангелия' : 'Пятикнижие'}</div>
-        <h3 data-focus="font-reading">{words ? 'Иоанн 14' : 'Генезис 1'}</h3>
-        <p className="chapter-caption" data-focus="faint">{words ? 'Путь к Отцу' : 'Сотворение мира'}</p>
-        <div className="verse-list" data-focus="verse-text line">
-          {words
-            ? <p data-focus="red-letter"><sup>6</sup><span>Иисус говорит ему, <span className="red-words">Я есть путь, истина, и жизнь: никто не приходит к Отцу, кроме как через меня.</span></span></p>
-            : verses.map((verse, index) => <p key={verse}><sup>{index + 1}</sup><span>{verse}</span></p>)}
-        </div>
-        <div className="reader-pagination" data-focus="surface shadow">
-          <span><ChevronLeft size={15} /> К главам</span>
-          <span className="reader-next" data-focus="on-accent accent">Глава {words ? 15 : 2} <ChevronRight size={14} /></span>
-        </div>
-      </article>
-    </div>
-  );
-}
-
-function GlassSample({ focus }) {
-  return (
-    <>
-      <Reader />
-      <div className="glass-scrim" data-focus="aqua-scrim">
-        <div className="glass-sample" data-focus="aqua-fill aqua-shadow aqua-light aqua-rim aqua-lower-rim">
-          <div className="glass-grip" />
-          <BookOpen size={27} />
-          <h3>Настройки вида</h3>
-          <p data-focus="aqua-muted">Прозрачность Aquamorphic</p>
-          <div className="glass-actions">
-            <span className={focus === 'aqua-hover' ? 'glass-control show-hover' : 'glass-control'} data-focus="aqua-control aqua-hover"><Bookmark size={14} /> Метки</span>
-            <span className="glass-control"><Settings2 size={14} /> Текст</span>
-          </div>
-          <small data-focus="aqua-faint">Матовое стекло для меню и панелей</small>
-        </div>
-      </div>
-    </>
-  );
 }
 
 function BookGroups({ focus, scene }) {
@@ -121,9 +48,8 @@ function HistorySample() {
   );
 }
 
-function ExampleScene({ scene, focus, sidebar }) {
-  if (scene === 'glass') return <GlassSample focus={focus} />;
-  if (scene === 'books' || scene === 'map') return <BookGroups focus={focus} scene={scene} />;
+function ExampleScene({ scene, focus }) {
+  if (scene === 'map') return <BookGroups focus={focus} scene={scene} />;
   if (scene === 'history') return <HistorySample />;
   if (scene === 'ministry') return (
     <section className="example-scene trainer-scene">
@@ -145,7 +71,7 @@ function ExampleScene({ scene, focus, sidebar }) {
       <p>Генезис 1:3 · И сказал Бог, Пусть будет свет: и стал свет.</p>
     </section>
   );
-  return <Reader scene={scene} focus={focus} sidebar={sidebar} />;
+  return null;
 }
 
 function textContrast(paper, ink) {
@@ -199,6 +125,7 @@ export function Preview({ device, onDevice, scene, focus, onOverview, theme, pal
   const frameRef = useRef(null);
   const previewRef = useRef(null);
   const transform = useCamera(frameRef, previewRef, focus?.id, scene, device, reduceMotion);
+  const chapter = usesChapter(scene);
   const ratio = textContrast(palette.paper, palette.ink);
   const style = {
     ...Object.fromEntries(Object.entries(palette).map(([key, value]) => ['--' + key, value])),
@@ -220,26 +147,28 @@ export function Preview({ device, onDevice, scene, focus, onOverview, theme, pal
       <div className="preview-stage" data-device={device}>
         <div className="device-frame" style={style}>
           <div className="browser-bar" aria-hidden="true">
-            <span className="window-lights"><i /><i /><i /></span><span>kingjames.ru</span><span />
+            <span className="window-lights"><i /><i /><i /></span><span>{chapter ? 'kingjames.ru/john3' : 'kingjames.ru'}</span><span />
           </div>
           <div className="preview-window" ref={frameRef} data-scene={scene}>
-            <motion.div
-              className="preview-content" ref={previewRef} initial={false}
-              animate={{ transform: reduceMotion ? overview : transform }}
-              transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.77, 0, 0.175, 1] }}
-              style={{ backgroundImage: layerImage(urls.background, '--paper', 58) }}
-              data-focus="paper image-background"
-            >
-              <ReaderHeader scene={scene} url={urls.header} />
-              <ExampleScene scene={scene} focus={focus?.id} sidebar={urls.sidebar} />
-            </motion.div>
-            <div className="reader-mobile-nav" aria-hidden="true"><BookOpen size={15} /><Bookmark size={15} /><ArrowRight size={15} /><Settings2 size={15} /></div>
+            {chapter ? (
+              <ReaderPreview device={device} theme={theme} urls={urls}
+                scene={scene} focus={focus} reduceMotion={reduceMotion} />
+            ) : (
+              <motion.div
+                className="preview-content" ref={previewRef} initial={false}
+                animate={{ transform: reduceMotion ? overview : transform }}
+                transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.77, 0, 0.175, 1] }}
+                style={{ backgroundImage: layerImage(urls.background, '--paper', 58) }}
+              >
+                <ExampleScene scene={scene} focus={focus?.id} />
+              </motion.div>
+            )}
           </div>
         </div>
       </div>
       <div className="preview-caption">
         <div className="scene-name">
-          <span>{sceneLabels[scene]}</span>
+          <span>{scene === 'reader' ? 'Иоанн 3' : sceneLabels[scene]}</span>
           {focus && <small>{focus.label}</small>}
         </div>
         {focus && <button className="icon-button overview-button" type="button" onClick={onOverview} title="Показать целиком" aria-label="Показать целиком"><Maximize size={17} /></button>}
