@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowDown, Braces, Check, Download, FileUp, FolderOpen, SwatchBook } from 'lucide-react';
+import { ArrowDown, Braces, Check, Download, FileUp, FolderOpen, RotateCcw, SwatchBook } from 'lucide-react';
 import '@fontsource-variable/manrope';
 import './studio.css';
 import './preview.css';
@@ -36,7 +36,7 @@ function FileDeck({ busy, message, onAction }) {
   }
 
   return (
-    <section className="file-deck glass-surface" id="theme-files" aria-labelledby="file-heading">
+    <section className="file-deck" id="theme-files" aria-labelledby="file-heading">
       <div className="file-heading"><FolderOpen size={19} /><h2 id="file-heading">Файлы темы</h2></div>
       <div className="file-group">
         <div className="file-format"><Braces size={18} /><div><h3>Для ИИ <small>.json</small></h3><p>Параметры с комментариями. Изображения остаются в черновике.</p></div></div>
@@ -60,7 +60,7 @@ function FileDeck({ busy, message, onAction }) {
 }
 
 function Studio() {
-  const [draft, edit, draftStatus] = useDraft();
+  const [draft, edit, draftStatus, resetDraft] = useDraft();
   const { theme, images } = draft;
   const [tab, setTab] = useState('colors');
   const [groupId, setGroupId] = useState('base');
@@ -75,6 +75,8 @@ function Studio() {
   const [revision, setRevision] = useState(0);
   const nameInput = useRef(null);
   const workspace = useRef(null);
+  const resetDialog = useRef(null);
+  const cancelReset = useRef(null);
   const actionInProgress = useRef(false);
   const urls = useImageUrls(images);
   const fallbackColors = useMemo(() => getColorDefaults(theme), [theme]);
@@ -171,6 +173,21 @@ function Studio() {
     setImageMessage('');
   }
 
+  function resetTheme() {
+    if (actionInProgress.current) return;
+    resetDraft();
+    setTab('colors');
+    setGroupId('base');
+    setToken('paper');
+    setScene('reader');
+    setFocus(null);
+    setPane('editor');
+    setImageMessage('');
+    setFileMessage(null);
+    setRevision(value => value + 1);
+    resetDialog.current.close();
+  }
+
   return (
     <>
       <header className="studio-header">
@@ -185,6 +202,11 @@ function Studio() {
       <main className="studio-main">
         <div className="studio-heading">
           <h1>Редактор тем</h1>
+          <button type="button" className="soft-button reset-trigger" aria-label="Сбросить тему" title="Начать заново" aria-haspopup="dialog"
+            disabled={Boolean(pending)} onClick={() => {
+              resetDialog.current.showModal();
+              cancelReset.current.focus();
+            }}><RotateCcw size={17} /> Сбросить</button>
         </div>
         <div className="mobile-pane-toggle" role="group" aria-label="Область редактора">
           <button type="button" aria-pressed={pane === 'editor'} onClick={() => showPane('editor')}>Редактор</button>
@@ -192,7 +214,7 @@ function Studio() {
         </div>
         <div className="workspace" ref={workspace} data-pane={pane}>
           <div className="editor-column">
-            <section className="editor-panel glass-surface" aria-label="Параметры темы">
+            <section className="editor-panel" aria-label="Параметры темы">
               <div className="identity-fields">
                 <label><span className="field-label">Название темы</span><input ref={nameInput} value={theme.name} maxLength={120} required onChange={event => changeTheme({ name: event.target.value })} /></label>
                 <label><span className="field-label">Автор <small>необязательно</small></span><input value={theme.author ?? ''} maxLength={120} placeholder="Имя автора" onChange={event => changeTheme({ author: event.target.value })} /></label>
@@ -237,6 +259,14 @@ function Studio() {
             theme={theme} palette={palette} urls={urls} />
         </div>
       </main>
+      <dialog className="reset-dialog" ref={resetDialog} aria-labelledby="reset-title" aria-describedby="reset-description">
+        <h2 id="reset-title">Начать заново?</h2>
+        <p id="reset-description">Сбросятся название, имя автора, настройки оформления и изображения текущей темы.</p>
+        <div className="dialog-actions">
+          <button type="button" className="soft-button" ref={cancelReset} onClick={() => resetDialog.current.close()}>Отмена</button>
+          <button type="button" className="primary-button" onClick={resetTheme}>Сбросить тему</button>
+        </div>
+      </dialog>
     </>
   );
 }

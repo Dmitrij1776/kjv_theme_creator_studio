@@ -54,7 +54,7 @@ function ExampleScene({ scene, focus }) {
   if (scene === 'ministry') return (
     <section className="example-scene trainer-scene">
       <span className="sample-hearts" data-focus="soul-heart"><Heart /><Heart /><Heart /></span>
-      <h3>Тренажёр</h3><p>Библия и благовестие</p>
+      <h3>Тренажер</h3><p>Библия и благовестие</p>
       <span className="sample-correct" data-focus="soul-correct"><CircleCheck size={18} /> Правильный ответ</span>
     </section>
   );

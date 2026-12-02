@@ -77,7 +77,7 @@ function unpack(bytes) {
   const u16 = at => view.getUint16(at, true);
   const u32 = at => view.getUint32(at, true);
   const end = bytes.length - 22;
-  const valid = condition => requireValid(condition, 'Архив повреждён или использует неподдерживаемый формат ZIP.');
+  const valid = condition => requireValid(condition, 'Архив поврежден или использует неподдерживаемый формат ZIP.');
   valid(end >= 0);
   valid(u32(end) === 0x06054b50 && u32(end + 4) === 0 && u16(end + 20) === 0);
   const total = u16(end + 10);

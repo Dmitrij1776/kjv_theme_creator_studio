@@ -163,7 +163,7 @@ export function ColorEditor({ revision, token, value, inherited, fromBase, onSel
               data-color-token={key} onClick={() => onSelect(key)}>
               <span className="paint-chip" style={{ '--paint': palette[key] }} aria-hidden="true" />
               <span className="token-label"><b>{colorFields[key].label}</b><small>{palette[key].toUpperCase()}</small></span>
-              {Object.hasOwn(overrides, key) && <span className="edit-dot" aria-label="Изменён" />}
+              {Object.hasOwn(overrides, key) && <span className="edit-dot" aria-label="Изменен" />}
             </button>
           ))}
         </div>

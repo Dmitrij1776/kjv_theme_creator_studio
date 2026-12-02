@@ -1,13 +1,13 @@
 import { baseColors } from './defaults.mjs';
 
 export const bases = {
-  light: 'Светлая', sepia: 'Сепия', dark: 'Тёмная', rose: 'Розовая',
+  light: 'Светлая', sepia: 'Сепия', dark: 'Темная', rose: 'Розовая',
 };
 
 const groups = [
   ['base', 'Основные цвета', 'reader', {
     paper: 'Фон страницы', ink: 'Основной текст', accent: 'Акцент', 'on-accent': 'Текст на акценте',
-    muted: 'Вторичный текст', faint: 'Приглушённый текст', 'accent-soft': 'Мягкий акцент',
+    muted: 'Вторичный текст', faint: 'Приглушенный текст', 'accent-soft': 'Мягкий акцент',
     surface: 'Панели и карточки', 'surface-2': 'Вторичная поверхность', line: 'Разделители',
     'line-strong': 'Контуры', shadow: 'Тени',
   }],
@@ -20,7 +20,7 @@ const groups = [
     'aqua-fill': 'Заливка панели', 'aqua-bar': 'Верхняя панель', 'aqua-control': 'Фон кнопок',
     'aqua-hover': 'Наведение на кнопку', 'aqua-light': 'Отблеск', 'aqua-rim': 'Верхняя кромка',
     'aqua-lower-rim': 'Нижняя кромка', 'aqua-shadow': 'Тень под стеклом', 'aqua-scrim': 'Подложка затемнения',
-    'aqua-muted': 'Вторичный текст на стекле', 'aqua-faint': 'Приглушённый текст на стекле',
+    'aqua-muted': 'Вторичный текст на стекле', 'aqua-faint': 'Приглушенный текст на стекле',
   }],
   ['books', 'Группы книг', 'books', {
     'book-group-law': 'Пятикнижие', 'book-group-history': 'Исторические книги', 'book-group-poetry': 'Поэтические книги',
@@ -43,7 +43,7 @@ const groups = [
     'dmap-gnostic': 'Гностики и ислам', 'dmap-heresy': 'Ереси и культы',
   }],
   ['ministry', 'Служителям', 'ministry', {
-    'soul-heart': 'Сердца и ошибки в тренажёре', 'soul-correct': 'Правильные ответы в тренажёре',
+    'soul-heart': 'Сердца и ошибки в тренажере', 'soul-correct': 'Правильные ответы в тренажере',
   }],
 ];
 
@@ -60,7 +60,7 @@ export const colorFields = Object.fromEntries(groups.flatMap(([group, groupLabel
 export const sceneLabels = {
   reader: 'Читалка', words: 'Слова Христа', search: 'Поиск', 'not-found': 'Страница 404',
   glass: 'Aquamorphic', books: 'Книги Библии', history: 'История церкви',
-  map: 'Древо деноминаций', ministry: 'Тренажёр',
+  map: 'Древо деноминаций', ministry: 'Тренажер',
 };
 
 export const fontLabels = { interface: 'Шрифт интерфейса', reading: 'Шрифт чтения' };
