@@ -29,16 +29,16 @@ button { color: inherit; }
 a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .app {
-  --reader-font-size: 21px;
-  --reader-line-height: 1.75;
-  --reader-width: 740px;
+  --reader-font-size: var(--custom-reading-fontSize, 21px);
+  --reader-line-height: var(--custom-reading-lineHeight, 1.75);
+  --reader-width: var(--custom-reading-readingWidth, 740px);
   min-height: 100vh;
   background: var(--paper);
   color: var(--ink);
   transition: background .25s, color .25s;
 }
 
-:root[data-custom-theme="sepia"]:has(.app, .not-found-page), .theme-sepia {
+:root[data-custom-theme="sepia"], .theme-sepia {
   --ink: var(--custom-ink, #342a20);
   --muted: var(--custom-muted, #766a5b);
   --faint: var(--custom-faint, #6f604c);
@@ -52,7 +52,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 }
 
 /* Dusty rose accents and lightly tinted paper keep long reading sessions calm. */
-:root[data-custom-theme="rose"]:has(.app, .not-found-page), .theme-rose {
+:root[data-custom-theme="rose"], .theme-rose {
   color-scheme: light;
   --ink: var(--custom-ink, #35272d);
   --muted: var(--custom-muted, #725c64);
@@ -67,7 +67,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   --shadow: 0 14px 50px var(--custom-shadow, rgba(82, 45, 60, .08));
 }
 
-:root[data-custom-theme="dark"]:has(.app, .not-found-page), .theme-dark {
+:root[data-custom-theme="dark"], .theme-dark {
   color-scheme: dark;
   --ink: var(--custom-ink, #f4eee5);
   --muted: var(--custom-muted, #c4baae);
@@ -372,7 +372,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 
 .verses { max-width: var(--reader-width); margin: 0 auto; }
 .verse { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 16px; margin: 0 -20px; padding: 8px 20px 13px; border: 1px solid transparent; border-radius: 12px; cursor: pointer; transition: background .18s, border-color .18s; }
-.verse { -webkit-tap-highlight-color: transparent; }
+.verse { -webkit-tap-highlight-color: transparent; scroll-margin-top: 96px; }
 @media (hover: hover) { .verse:hover { background: color-mix(in srgb, var(--surface) 70%, transparent); } }
 .verse.selected { z-index: 2; border-color: var(--line-strong); background: var(--surface); box-shadow: none; }
 .verse.selected.selection-joins-previous { margin-top: -1px; border-top-color: transparent; border-top-left-radius: 0; border-top-right-radius: 0; }
@@ -744,21 +744,76 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .sepia-swatch { background: #f1e8d7; color: #392c20; }
 .dark-swatch { background: #171713; color: #f4eee5; }
 .rose-swatch { background: #faf1f4; color: #35272d; }
-.custom-theme-row { margin-top: 10px; align-items: start; }
-.custom-theme-row > button { gap: 5px; }
+.custom-theme-trigger {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 28px;
+  margin-inline: auto;
+  border-radius: 8px;
+  color: var(--muted);
+  list-style: none;
+  cursor: pointer;
+}
+.custom-theme-trigger::-webkit-details-marker { display: none; }
+.custom-theme-trigger .icon { width: 16px; height: 16px; }
+.custom-theme-disclosure[open] .custom-theme-trigger .icon { rotate: 180deg; }
+.custom-theme-disclosure:has([data-custom-theme-option].chosen) .custom-theme-trigger { color: var(--accent); }
+@media (hover: hover) { .custom-theme-trigger:hover { background: var(--surface-2); color: var(--ink); } }
+.custom-theme-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.custom-theme-disclosure + .aquamorphic-setting { margin-top: 8px; }
+.custom-theme-disclosure[open] + .aquamorphic-setting { margin-top: 16px; }
+.custom-theme-row { margin-top: 8px; align-items: start; }
+.custom-theme-row > button { grid-template-columns: minmax(0, 1fr); min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 350px) { .custom-theme-row > button { font-size: 11px; } }
 .custom-theme-row > button:disabled { cursor: default; }
-.theme-swatch.custom-swatch { height: 36px; border-color: var(--line); border-radius: 8px; color: var(--muted); }
-.custom-swatch > .icon { width: 16px; height: 16px; }
-.custom-theme-row > .chosen .custom-swatch { background: var(--paper); color: var(--accent); }
+.custom-swatch { background: var(--paper); color: var(--muted); }
+.custom-swatch > .icon { width: 20px; height: 20px; }
+.custom-theme-row > .chosen .custom-swatch { color: var(--accent); }
 .custom-theme-actions { grid-column: 2 / -1; display: grid; min-width: 0; }
-.custom-theme-actions > button { min-height: 44px; padding: 4px 8px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-size: 12px; line-height: 1.4; text-align: left; }
-.custom-theme-actions > button:disabled { min-height: 32px; color: var(--muted); }
-@media (hover: hover) { .custom-theme-actions > button:enabled:hover { background: var(--surface-2); } }
+.custom-theme-actions > :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.custom-theme-actions > a { margin-top: 6px; }
+.custom-theme-actions > :is(a, button) .icon { width: 16px; height: 16px; flex: 0 0 16px; }
+.custom-theme-actions > button { border-color: var(--accent-soft); background: var(--accent-soft); }
+@media (hover: hover) { .custom-theme-actions > :is(a, button:enabled):hover { border-color: var(--line-strong); background: var(--surface-2); } }
+@media (hover: hover) { .custom-theme-actions > button:enabled:hover { border-color: var(--accent); background: var(--accent-soft); } }
+.custom-theme-actions > button:disabled { color: var(--muted); cursor: wait; }
+.custom-theme-status { margin: 0; padding-inline: 2px; color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.custom-theme-status:not(:empty) { margin-top: 7px; }
+.theme-install-dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 24px; overflow: auto; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); overflow-wrap: anywhere; }
+.theme-install-dialog::backdrop { background: rgb(20 18 14 / .42); }
+.theme-install-dialog h2 { margin: 0 0 10px; font: 400 22px/1.3 var(--custom-font-reading, Georgia, serif); }
+.theme-install-dialog p { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.theme-install-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.theme-install-actions button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink); cursor: pointer; }
+.theme-install-actions button[type="button"]:enabled { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.theme-install-actions button:disabled { opacity: .6; cursor: default; }
+.theme-install-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .theme-check { position: absolute; right: -5px; bottom: -5px; display: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
 .theme-check .icon { width: 12px; height: 12px; flex-basis: 12px; }
 .chosen .theme-check { display: grid; }
 .preview-type { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 124px; margin: 0 0 18px; padding: 18px 20px; border-radius: 12px; background: var(--paper); }
-.preview-type p { margin: 0; color: var(--ink); font-family: var(--custom-font-reading, Georgia, serif); overflow-wrap: break-word; }
+.preview-type > :is(p, span) {
+  /* Show the selected column width at the scale of the settings drawer. */
+  inline-size: min(100%, calc(70% + (var(--reader-width, 740px) - 580px) * .18));
+  align-self: center;
+}
+.preview-type p { margin: 0; color: var(--ink); font: var(--reader-font-size, 21px)/var(--reader-line-height, 1.75) var(--custom-font-reading, Georgia, serif); overflow-wrap: break-word; }
 .preview-type sup { padding-right: 8px; color: var(--accent); font: 500 11px/1 var(--custom-font-interface, ui-sans-serif, sans-serif); }
 .preview-type > span { color: var(--muted); font-size: 11px; line-height: 1.5; }
 .range-setting { display: block; padding: 9px 0; }
@@ -827,9 +882,9 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
     var(--paper);
   color: var(--ink);
 }
-.not-found-page.theme-sepia, html.theme-sepia .not-found-page, html[data-custom-theme="sepia"] .not-found-page { --not-found-art: var(--custom-not-found-art, #7f6247); }
-.not-found-page.theme-rose, html.theme-rose .not-found-page, html[data-custom-theme="rose"] .not-found-page { --not-found-art: var(--custom-not-found-art, #966879); }
-.not-found-page.theme-dark, html.theme-dark .not-found-page, html[data-custom-theme="dark"] .not-found-page { --not-found-art: var(--custom-not-found-art, #92979d); }
+.not-found-page.theme-sepia, html[data-custom-theme="sepia"] .not-found-page { --not-found-art: var(--custom-not-found-art, #7f6247); }
+.not-found-page.theme-rose, html[data-custom-theme="rose"] .not-found-page { --not-found-art: var(--custom-not-found-art, #966879); }
+.not-found-page.theme-dark, html[data-custom-theme="dark"] .not-found-page { --not-found-art: var(--custom-not-found-art, #92979d); }
 .not-found-shell { width: min(620px, 100%); display: grid; justify-items: center; text-align: center; }
 .not-found-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .18em; text-transform: uppercase; }
 .not-found-art { width: min(330px, 78vw); margin: 26px 0 14px; color: var(--not-found-art); }
@@ -886,7 +941,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   .reader-controls .icon { width: 18px; height: 18px; flex-basis: 18px; }
   .verse { grid-template-columns: 28px minmax(0, 1fr); gap: 9px; margin-inline: -8px; padding: 7px 8px 11px; border-radius: 9px; }
   .verse-number { width: 27px; height: 28px; }
-  .russian { font-size: clamp(18px, var(--reader-font-size), 27px); line-height: var(--reader-line-height); }
   .english { font-size: calc(var(--reader-font-size) * .68); }
   .verse-tools { left: 50%; transform: translateX(-50%); gap: 0; }
   .verse-tools button { flex-basis: 44px; width: 44px; height: 44px; }
@@ -968,6 +1022,9 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   .mobile-nav { transform: none; opacity: var(--reader-nav-opacity, 1); }
   .mobile-nav[data-scroll-moving="true"] { will-change: opacity; }
 }
+
+@property --reader-nav-offset { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --reader-nav-opacity { syntax: "<number>"; inherits: false; initial-value: 1; }
 
 /* Lucide Animated icons share a consistent stroke and footprint. */
 .icon { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: 0 0 20px; vertical-align: middle; }
@@ -1292,6 +1349,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .policy-page h2 { margin-block: 32px 14px; font: normal 25px/1.3 Georgia, serif; }
 .policy-page section p { font-size: 16px; line-height: 1.8; margin-block: 14px; }
 .policy-page footer { border-top: 1px solid #dedbd4; padding-block: 24px 40px; }
+:root[data-custom-theme] .policy-page { background: var(--paper); color: var(--ink); font-family: var(--custom-font-interface, Arial, sans-serif); }
+:root[data-custom-theme] .policy-page :is(header, footer) { border-color: var(--line); }
+:root[data-custom-theme] .policy-page :is(.policy-kicker, .policy-date) { color: var(--muted); }
+:root[data-custom-theme] .policy-page :is(h1, h2, .policy-brand) { font-family: var(--custom-font-reading, Georgia, serif); }
+:root[data-custom-theme] .policy-brand small { font-family: var(--custom-font-interface, Arial, sans-serif); }
 @media print { .policy-page header, .policy-page footer { display: none; } .policy-page { background: white; color: black; } .policy-page main { width: 100%; padding: 0; } }
 
 /* Profile pictures stay on the provider's servers. */
@@ -1694,7 +1756,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 }
 
 /* Audio is a compact activity capsule; the reading surface stays still. */
-.topbar-navigation { grid-column: 1 / -1; display: grid; grid-template-columns: inherit; align-items: center; gap: inherit; min-width: 0; opacity: 1; transform: translateY(0); transition: opacity .18s var(--ease-out), transform .24s var(--ease-out); }
+.topbar-navigation {
+  grid-column: 1 / -1; display: grid; grid-template-columns: inherit; align-items: center; gap: inherit; min-width: 0;
+  transition: opacity 160ms var(--ease-out) 32ms, transform 240ms var(--ease-drawer);
+}
+.audio-is-open .topbar-navigation {
+  opacity: 0; transform: translateY(-8px); pointer-events: none;
+  transition: opacity 100ms var(--ease-out), transform 190ms var(--ease-out);
+}
 .audio-player-layer { position: absolute; inset: 0; display: flex; align-items: center; padding: inherit; pointer-events: none; }
 .bible-audio-player {
   --audio-track: color-mix(in srgb, var(--muted) 80%, var(--surface));
@@ -1703,11 +1772,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   --audio-rim: color-mix(in srgb, var(--surface) 84%, transparent);
   width: min(680px, 100%); margin-inline: auto;
   display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 12px;
-  opacity: 0; visibility: hidden; transform: translateY(8px) scale(.98);
-  transition: opacity .18s var(--ease-out), transform .24s var(--ease-out), visibility 0s .24s;
+  opacity: 0; visibility: hidden; transform: translateY(10px) scale(.9, .94);
+  transition: opacity 130ms var(--ease-out), transform 190ms var(--ease-out), visibility 0s 190ms;
 }
-.audio-is-open .topbar-navigation { opacity: 0; transform: translateY(-8px); pointer-events: none; }
-.audio-is-open .bible-audio-player { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; transition-delay: 0s; }
+.audio-is-open .bible-audio-player {
+  opacity: 1; visibility: visible; transform: none; pointer-events: auto;
+  transition: opacity 180ms var(--ease-out) 32ms, transform 280ms var(--ease-drawer), visibility 0s;
+}
 .audio-round, .audio-volume-button, .audio-mute { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .audio-round { border-radius: 50%; }
 .bible-audio-player svg { position: relative; display: block; width: 20px; height: 20px; }
@@ -1719,6 +1790,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .audio-caption { position: absolute; inset: 0 44px 0 0; display: flex; flex-direction: column; gap: 1px; padding: 5px 16px 9px; pointer-events: none; }
 .audio-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 16px; }
 .audio-time { color: var(--muted); font-size: 11px; line-height: 13px; font-variant-numeric: tabular-nums; }
+.audio-timeline:has(.audio-up-next:not([hidden])) > :is(.audio-caption, .audio-track, .audio-seek, .audio-volume-button) { visibility: hidden; }
+.audio-up-next:not([hidden]) { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding-left: 12px; }
+.audio-next-caption { display: grid; min-width: 0; gap: 1px; }
+.audio-next-caption > .audio-title { max-height: 28px; white-space: normal; line-height: 14px; }
+.audio-countdown { font-size: 12px; }
+.audio-cancel-next { flex: none; min-height: 44px; padding: 0 10px; border: 0; border-radius: 22px; background: transparent; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; }
+.audio-cancel-next:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 .audio-track { position: absolute; inset: auto 58px 5px 16px; height: 3px; border-radius: 3px; background: var(--audio-track); pointer-events: none; }
 .audio-progress, .audio-buffered, .audio-playhead { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; border-radius: inherit; transition: transform .1s linear; }
 .audio-buffered { background: color-mix(in srgb, var(--accent) 40%, var(--audio-track)); }
@@ -1757,6 +1835,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 @starting-style { .audio-volume-panel:not([hidden]) { opacity: 0; transform: translateY(-4px) scale(.97); } }
 @media (hover: hover) and (pointer: fine) {
   .audio-play:hover { background: color-mix(in srgb, var(--accent) 86%, var(--ink)); }
+  .audio-cancel-next:hover { background: var(--accent-soft); }
   .audio-close:hover, .audio-mute:hover, .audio-volume-button:hover { color: var(--accent); }
   .audio-close:hover, .audio-mute:hover { background: var(--accent-soft); }
   .audio-volume-button:hover::before { background: var(--accent-soft); }
@@ -1768,10 +1847,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   [data-aquamorphic="true"] .bible-audio-player { --audio-edge: color-mix(in srgb, var(--aqua-rim) 66%, var(--line-strong)); --audio-rim: var(--aqua-rim); --audio-lift: var(--aqua-shadow); }
+  /* The topbar already blurs the backdrop; the moving capsule only needs the tint. */
   [data-aquamorphic="true"] .audio-timeline {
     background: linear-gradient(165deg, var(--aqua-light), transparent 54%), color-mix(in srgb, var(--surface) 68%, transparent);
     border-color: transparent; box-shadow: inset 0 1px 0 var(--audio-rim), inset 0 0 0 1px var(--audio-edge), inset 0 -2px 5px color-mix(in srgb, var(--ink) 4%, transparent), 0 3px 12px color-mix(in srgb, var(--audio-lift) 45%, transparent);
-    -webkit-backdrop-filter: blur(16px) saturate(1.25); backdrop-filter: blur(16px) saturate(1.25);
   }
   [data-aquamorphic="true"] .audio-round { box-shadow: inset 0 1px 1px var(--audio-rim), inset 0 -1px 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 3px 10px color-mix(in srgb, var(--audio-lift) 50%, transparent); }
   [data-aquamorphic="true"] .audio-play { background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 82%, var(--surface)), var(--accent) 72%); }
@@ -1784,8 +1863,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   [data-aquamorphic="true"] .audio-volume::-moz-range-thumb { background: linear-gradient(150deg, var(--aqua-rim), transparent 70%), var(--surface); box-shadow: inset 0 1px 0 var(--audio-rim), 0 2px 6px var(--audio-lift); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .topbar-navigation, .bible-audio-player, .audio-is-open .topbar-navigation, .audio-is-open .bible-audio-player { transform: none; transition: opacity .1s ease, visibility 0s .1s; }
-  .audio-is-open .bible-audio-player { transition-delay: 0s; }
+  .topbar-navigation, .audio-is-open .topbar-navigation { transform: none; transition: opacity 100ms ease; }
+  .bible-audio-player { transform: none; transition: opacity 100ms ease, visibility 0s 100ms; }
+  .audio-is-open .bible-audio-player { transition: opacity 100ms ease, visibility 0s; }
   .audio-progress, .audio-buffered, .audio-playhead { transition: none; }
   .audio-volume-panel { transition: opacity .1s ease; }
   .audio-playhead::after { transition: none; }
@@ -1808,9 +1888,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 
 /* "Words of Jesus in red": the whole text of every verse turns red. */
 :root { --red-letter: var(--custom-red-letter, #b3261e); }
-:root[data-custom-theme="sepia"]:has(.app, .not-found-page), .theme-sepia { --red-letter: var(--custom-red-letter, #a3241a); }
-:root[data-custom-theme="rose"]:has(.app, .not-found-page), .theme-rose { --red-letter: var(--custom-red-letter, #ad1f2b); }
-:root[data-custom-theme="dark"]:has(.app, .not-found-page), .theme-dark { --red-letter: var(--custom-red-letter, #ff7d6e); }
+:root[data-custom-theme="sepia"], .theme-sepia { --red-letter: var(--custom-red-letter, #a3241a); }
+:root[data-custom-theme="rose"], .theme-rose { --red-letter: var(--custom-red-letter, #ad1f2b); }
+:root[data-custom-theme="dark"], .theme-dark { --red-letter: var(--custom-red-letter, #ff7d6e); }
 [data-red-letter="true"] .verse :is(.russian, .kjv-primary, .english) { color: var(--red-letter); transition: color .2s ease; }
 .verse :is(.russian, .kjv-primary, .english) { transition: color .2s ease; }
 .red-letter-host { display: contents; }
@@ -1830,6 +1910,24 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 @media (max-width: 480px) { .red-letter-dialog form { padding: 22px 20px 18px; } .red-letter-actions button { flex: 1; } }
 @media (prefers-reduced-motion: reduce) { .verse :is(.russian, .kjv-primary, .english) { transition: none; } }
 @media (forced-colors: active) { [data-red-letter="true"] .verse :is(.russian, .kjv-primary, .english) { color: CanvasText; } }
+
+/* Image layers are added only for slots in the active local theme. */
+:root[data-custom-image-background] :is(.app, .not-found-page, .policy-page) {
+  --theme-image-wash: color-mix(in srgb, var(--paper) 85%, transparent);
+  background-image: linear-gradient(var(--theme-image-wash), var(--theme-image-wash)), var(--custom-image-background);
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+}
+:root[data-custom-image-header] :is(.topbar, .policy-page header),
+:root[data-custom-image-sidebar] :is(.rail, .library-sheet, .book-toc) {
+  --theme-image-wash: color-mix(in srgb, var(--paper) 78%, transparent);
+  background-image: linear-gradient(var(--theme-image-wash), var(--theme-image-wash)), var(--theme-image);
+  background-size: cover;
+  background-position: center;
+}
+:root[data-custom-image-header] :is(.topbar, .policy-page header) { --theme-image: var(--custom-image-header); }
+:root[data-custom-image-sidebar] :is(.rail, .library-sheet, .book-toc) { --theme-image: var(--custom-image-sidebar); }
 
 /* A compact, shared support action uses each reading theme's accent. */
 .support-link-slot { display: contents; }
@@ -1893,7 +1991,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 }
 .library-settings .settings-head { display: flex; align-items: center; justify-content: space-between; }
 .library-settings .settings-head button { display: grid; place-items: center; cursor: pointer; }
-.library-settings .preview-type p { font-size: var(--reader-font-size); line-height: var(--reader-line-height); }
 .library-topbar { font-family: var(--custom-font-interface, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif); }
 .library-topbar nav a { text-decoration: none; }
 .library-topbar > .round-button { width: 44px; height: 44px; }
