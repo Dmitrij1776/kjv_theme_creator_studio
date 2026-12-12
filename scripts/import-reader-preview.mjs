@@ -84,10 +84,6 @@ try {
   <style>
     html { scroll-behavior: auto; overscroll-behavior: contain; }
     button, input, select { pointer-events: none; }
-    #app, .reader-topbar, .rail, .library-sheet { background-position: center; background-size: cover; }
-    #app { background-image: var(--preview-image-background, none); background-attachment: fixed; }
-    .reader-topbar { background-image: var(--preview-image-header, none); }
-    .rail, .library-sheet { background-image: var(--preview-image-sidebar, none); }
     [data-preview-aqua-hover][data-aquamorphic="true"] .location-pill { background: var(--aqua-hover); border-color: var(--line-strong); }
   </style>
 </head>

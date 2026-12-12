@@ -8,7 +8,9 @@
     "node": ">=22.13"
   },
   "scripts": {
+    "predev": "node scripts/generate-theme-store.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/generate-theme-store.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",

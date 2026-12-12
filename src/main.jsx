@@ -1,12 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowDown, Braces, Check, Download, FileUp, FolderOpen, RotateCcw, SwatchBook } from 'lucide-react';
+import { ArrowDown, Braces, Check, Download, FileUp, FolderOpen, RotateCcw, Store, SwatchBook } from 'lucide-react';
 import '@fontsource-variable/manrope';
 import './studio.css';
 import './preview.css';
 import { BasePicker, ColorEditor } from './ColorEditor.jsx';
 import { FontFields, ImageFields, ReadingFields } from './EditorFields.jsx';
 import { Preview } from './Preview.jsx';
+import { StudioHeader } from './StudioHeader.jsx';
 import { useDraft, useImageUrls } from './use-draft.jsx';
 import { colorFields, colorGroups, getColorDefaults } from './model/fields.mjs';
 import { downloadFile, makeThemeArchive, readArchiveFile, readImageFile, readJsonFile, writeThemeJson } from './model/files.mjs';
@@ -190,15 +191,11 @@ function Studio() {
 
   return (
     <>
-      <header className="studio-header">
-        <div className="studio-header-inner">
-          <div className="studio-brand"><img src={import.meta.env.BASE_URL + 'mark.svg'} alt="" width="42" height="42" /><span>KJV Theme Studio</span></div>
-          <div className="header-actions">
-            <span className="draft-status" data-status={draftStatus} role="status">{draftStatus === 'saved' && <Check size={15} />}{draftLabels[draftStatus]}</span>
-            <a className="header-link" href="#theme-files" onClick={() => setPane('editor')}><FolderOpen size={17} /> <span>Файлы</span><ArrowDown size={14} className="header-arrow" /></a>
-          </div>
-        </div>
-      </header>
+      <StudioHeader>
+        <span className="draft-status" data-status={draftStatus} role="status">{draftStatus === 'saved' && <Check size={15} />}{draftLabels[draftStatus]}</span>
+        <a className="header-link studio-files-link" href="#theme-files" aria-label="Файлы" onClick={() => setPane('editor')}><FolderOpen size={17} /> <span>Файлы</span><ArrowDown size={14} className="header-arrow" /></a>
+        <a className="header-link studio-store-link" href="./store"><Store size={17} /> Магазин тем</a>
+      </StudioHeader>
       <main className="studio-main">
         <div className="studio-heading">
           <h1>Редактор тем</h1>

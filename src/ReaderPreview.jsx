@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { clamp } from './model/color.mjs';
-import { bases, colorFields, fontFamilies } from './model/fields.mjs';
+import { fontFamilies } from './model/fields.mjs';
+import { applyReaderPreviewTheme } from './model/reader-preview.mjs';
 
 const source = import.meta.env.BASE_URL + 'reader-preview/john3.html';
 const chapterScenes = new Set(['reader', 'words', 'books', 'glass']);
-const sidebarFields = new Set(['image-sidebar', 'surface-2', 'accent-soft']);
 const overview = 'translate3d(0, 0, 0) scale(1)';
 
 export function usesChapter(scene) { return chapterScenes.has(scene); }
@@ -23,43 +23,6 @@ const targets = {
   'aqua-lower-rim': '.settings-drawer', 'aqua-shadow': '.settings-drawer', 'aqua-scrim': '#settingsPanel',
   'aqua-muted': '.settings-section h3', 'aqua-faint': '.aquamorphic-setting small',
 };
-
-function syncStyle(style, name, value) {
-  if (value) style.setProperty(name, value);
-  else style.removeProperty(name);
-}
-
-function applyTheme(doc, theme, urls, scene, field, phone) {
-  const { body, documentElement: root } = doc;
-  const app = doc.getElementById('app');
-  if (!app) return;
-  for (const base of Object.keys(bases)) {
-    body.classList.toggle('theme-' + base, theme.baseTheme === base);
-    app.classList.toggle('theme-' + base, theme.baseTheme === base);
-  }
-  root.style.colorScheme = theme.baseTheme === 'dark' ? 'dark' : 'light';
-  for (const token of Object.keys(colorFields)) syncStyle(root.style, '--custom-' + token, theme.colors[token]);
-  for (const role of ['reading', 'interface']) syncStyle(root.style, '--custom-font-' + role, fontFamilies[theme.fonts[role]]);
-  const { fontSize, lineHeight, readingWidth } = theme.reading;
-  syncStyle(app.style, '--reader-font-size', fontSize && fontSize + 'px');
-  syncStyle(app.style, '--reader-line-height', lineHeight);
-  syncStyle(app.style, '--reader-width', readingWidth && readingWidth + 'px');
-
-  const aqua = scene === 'glass';
-  body.dataset.aquamorphic = String(aqua);
-  body.dataset.redLetter = String(scene === 'words');
-  body.toggleAttribute('data-preview-aqua-hover', field === 'aqua-hover');
-  doc.getElementById('searchStrip').hidden = !(aqua && field === 'aqua-bar' && phone);
-  doc.getElementById('settingsPanel').hidden = !aqua || ['aqua-bar', 'aqua-control', 'aqua-hover'].includes(field);
-  const books = doc.getElementById('librarySheet');
-  books.hidden = scene !== 'books' && !(phone && sidebarFields.has(field));
-  books.dataset.compact = String(phone);
-
-  for (const slot of ['background', 'header', 'sidebar']) {
-    const url = urls[slot];
-    syncStyle(root.style, '--preview-image-' + slot, url?.startsWith('blob:') ? `url("${url}")` : undefined);
-  }
-}
 
 function chooseTarget(doc, field) {
   if (!field) return null;
@@ -113,7 +76,11 @@ export function ReaderPreview({ device, theme, urls, scene, focus, reduceMotion 
   const phone = device === 'phone';
 
   useLayoutEffect(() => {
-    if (doc) applyTheme(doc, theme, urls, scene, field, phone);
+    if (doc) applyReaderPreviewTheme({
+      theme,
+      fonts: { reading: fontFamilies[theme.fonts.reading], interface: fontFamilies[theme.fonts.interface] },
+      urls, scene, field, phone,
+    }, doc);
   }, [doc, theme, urls, scene, field, phone]);
 
   useLayoutEffect(() => {

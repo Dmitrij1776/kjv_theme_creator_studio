@@ -68,6 +68,8 @@ h1, h2, h3, p { margin: 0; }
   font-weight: 680;
 }
 .header-arrow { color: var(--studio-muted); }
+.studio-store-link { white-space: nowrap; }
+.header-link svg { flex: none; }
 .studio-main { width: min(100% - 96px, 1344px); margin-inline: auto; padding: 40px 0 48px; }
 .studio-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 32px; }
 .studio-heading h1 { font-size: 52px; font-weight: 650; line-height: 1.08; letter-spacing: -.04em; }
@@ -413,7 +415,8 @@ input[type="range"]::-moz-range-thumb { width: 15px; height: 15px; border: 1px s
   .studio-brand { gap: 6px; font-size: 14px; }
   .studio-brand img { width: 36px; height: 36px; }
   .header-link { min-height: 39px; gap: 6px; padding-inline: 8px; }
-  .header-arrow, .draft-status { display: none; }
+  .header-arrow, .draft-status, .studio-files-link span { display: none; }
+  .studio-files-link { min-width: 39px; }
   .draft-status[data-status="unavailable"] { display: inline; max-width: 100px; font-size: 10px; line-height: 1.25; }
   .header-actions { gap: 8px; }
   .studio-main { padding-top: 20px; padding-bottom: 24px; }
@@ -443,6 +446,9 @@ input[type="range"]::-moz-range-thumb { width: 15px; height: 15px; border: 1px s
   .token-button .paint-chip { width: 24px; height: 24px; border-radius: 7px; }
   .file-deck { padding-top: 16px; }
   .image-actions .icon-button { width: 36px; }
+}
+@media (max-width: 370px) {
+  .studio-brand span { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
